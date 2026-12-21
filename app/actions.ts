@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/supabase";
 import { STATUS } from "@/lib/resep";
+import { wajibLogin } from "@/lib/supabase-auth";
 
 export async function simpanResep(_prev: { error?: string } | undefined, fd: FormData) {
+  await wajibLogin();
   const id = Number(fd.get("id") || 0);
   const nama = String(fd.get("nama") ?? "").trim();
   const bahan = String(fd.get("bahan") ?? "").trim();
@@ -31,6 +33,7 @@ export async function simpanResep(_prev: { error?: string } | undefined, fd: For
 }
 
 export async function toggleFavorit(fd: FormData) {
+  await wajibLogin();
   const id = Number(fd.get("id"));
   const sekarang = fd.get("favorit") === "true";
   await db().from("dapurku_resep").update({ favorit: !sekarang }).eq("id", id);
@@ -39,6 +42,7 @@ export async function toggleFavorit(fd: FormData) {
 }
 
 export async function hapusResep(fd: FormData) {
+  await wajibLogin();
   await db().from("dapurku_resep").delete().eq("id", Number(fd.get("id")));
   revalidatePath("/");
   redirect("/");

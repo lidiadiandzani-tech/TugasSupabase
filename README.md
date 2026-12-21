@@ -28,17 +28,27 @@ agar tidak menyerupai aplikasi peserta lain.
 
 ## Cara Menjalankan
 1. Buat project di https://supabase.com, lalu buka **SQL Editor**, tempel isi `supabase/schema.sql`, dan jalankan.
-2. Salin `.env.example` menjadi `.env.local`, lalu isi URL project dan `service_role` key
-   (Dashboard > Project Settings > API).
-3. Jalankan:
+2. Salin `.env.example` menjadi `.env.local`, lalu isi URL project, `anon`/publishable key
+   (untuk login), dan `service_role` key (Dashboard > Project Settings > API Keys).
+3. (Opsional, memudahkan uji coba) Di Supabase buka **Authentication > Sign In / Providers > Email**
+   dan matikan **Confirm email** agar akun baru bisa langsung masuk tanpa verifikasi email.
+4. Jalankan:
    ```bash
    npm install
    npm run dev
    ```
-4. Buka http://localhost:3000
+5. Buka http://localhost:3000, lalu daftar akun baru dan masuk.
+
+## Login (Supabase Auth)
+- Login memakai email dan kata sandi lewat Supabase Auth; sesi disimpan di cookie.
+- `middleware.ts` memeriksa sesi di setiap permintaan: pengguna yang belum masuk dialihkan ke `/login`,
+  dan pengguna yang sudah masuk tidak perlu membuka `/login` atau `/daftar` lagi.
+- Setiap Server Action (simpan, favorit, hapus) memanggil `wajibLogin()` sehingga tidak bisa dipakai tanpa login.
+- Tombol **Keluar** ada di pojok kanan atas header.
 
 ## Struktur
-- `app/` halaman (daftar, detail, tambah, edit) dan `actions.ts` (Server Actions)
-- `lib/` koneksi Supabase dan query resep
-- `components/` form dan tombol hapus
+- `app/` halaman (daftar, detail, tambah, edit, login, daftar akun), `actions.ts` (resep) dan `auth-actions.ts` (masuk, daftar, keluar)
+- `middleware.ts` proteksi halaman berdasarkan sesi login
+- `lib/` koneksi Supabase (`supabase.ts` data, `supabase-auth.ts` login) dan query resep
+- `components/` form resep, form login/daftar, dan tombol hapus
 - `supabase/schema.sql` skema tabel dan data contoh
